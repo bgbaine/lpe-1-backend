@@ -2,9 +2,12 @@ import { PrismaClient } from "@prisma/client";
 import { Router } from "express";
 import bcrypt from "bcrypt";
 import { z } from "zod";
+import { verificaToken } from "../middlewares/verificaToken";
 
 const prisma = new PrismaClient();
 const router = Router();
+
+const EMAIL_AUTORIZADO = "caio@email.com";
 
 const adminSchema = z.object({
   nome: z.string().min(3, {
@@ -72,6 +75,13 @@ function validaSenha(senha: string) {
 }
 
 router.post("/", async (req, res) => {
+  // Verifica se o admin que está criando tem email autorizado
+  const { adminEmail } = req.body;
+  
+  if (adminEmail !== EMAIL_AUTORIZADO) {
+    return res.status(403).json({ erro: "Acesso negado. Apenas o administrador principal pode criar novos administradores." });
+  }
+
   const valida = adminSchema.safeParse(req.body);
 
   if (!valida.success)
@@ -116,6 +126,25 @@ router.get("/:id", async (req, res) => {
     res.status(200).json(admin);
   } catch (error) {
     res.status(400).json(error);
+  }
+});
+
+router.delete("/:id", async (req, res) => {
+  const { id } = req.params;
+  const { adminEmail } = req.body;
+  
+  // Verifica se o admin que está deletando tem email autorizado
+  if (adminEmail !== EMAIL_AUTORIZADO) {
+    return res.status(403).json({ erro: "Acesso negado. Apenas o administrador principal pode excluir administradores." });
+  }
+
+  try {
+    await prisma.admin.delete({
+      where: { id }
+    });
+    res.status(200).json({ message: "Administrador excluído com sucesso" });
+  } catch (error) {
+    res.status(400).json({ erro: "Erro ao excluir administrador", detalhes: error });
   }
 });
 

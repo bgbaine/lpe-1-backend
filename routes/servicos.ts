@@ -56,7 +56,6 @@ router.post("/", async (req, res) => {
     return res.status(400).json({ erro: valida.error.format() });
 
   const { nome, descricao, imagem, timeId } = valida.data;
-
   try {
     const servico = await prisma.servico.create({
       data: {
@@ -66,7 +65,7 @@ router.post("/", async (req, res) => {
         timeId,
       },
     });
-
+    
     return res.status(201).json(servico);
   } catch (error) {
     return res.status(400).json({

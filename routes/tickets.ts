@@ -18,9 +18,19 @@ const ticketSchema = z.object({
 
 router.get("/", async (req, res) => {
   try {
-    const { funcionarioId } = req.query;
+    const { funcionarioId, adminId, adminEmail } = req.query;
     
-    const filtro = funcionarioId ? { funcionarioId: funcionarioId as string } : {};
+    let filtro: any = {};
+    
+    // Se um funcionarioId for fornecido, filtra por funcionário
+    if (funcionarioId) {
+      filtro.funcionarioId = funcionarioId as string;
+    }
+    
+    // Se um adminId for fornecido e o email não for caio@email.com, filtra por admin
+    if (adminId && adminEmail !== "caio@email.com") {
+      filtro.adminId = adminId as string;
+    }
     
     const tickets = await prisma.ticket.findMany({
       where: filtro,
