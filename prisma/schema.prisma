@@ -34,22 +34,23 @@ model Funcionario {
 }
 
 model Ticket {
-    id              Int         @id
+    id              Int           @id
     imagem          String?
     descricao       String
     data_abertura   DateTime
-    status          Status      @default(ABERTO)
-    prioridade      Prioridade  @default(MEDIA)
+    status          Status        @default(ABERTO)
+    prioridade      Prioridade    @default(MEDIA)
     resposta        String?
     data_fechamento DateTime?
-    createdAt       DateTime    @default(now())
-    updatedAt       DateTime    @updatedAt
-    funcionarioId   String      @db.Uuid
+    createdAt       DateTime      @default(now())
+    updatedAt       DateTime      @updatedAt
+    funcionarioId   String        @db.Uuid
     servicoId       Int
-    adminId         String      @db.Uuid
-    funcionario     Funcionario @relation(fields: [funcionarioId], references: [id])
-    servico         Servico     @relation(fields: [servicoId], references: [id])
-    admin           Admin       @relation(fields: [adminId], references: [id])
+    adminId         String        @db.Uuid
+    funcionario     Funcionario   @relation(fields: [funcionarioId], references: [id])
+    servico         Servico       @relation(fields: [servicoId], references: [id])
+    admin           Admin         @relation(fields: [adminId], references: [id])
+    chatMessages    ChatMessage[]
 
     @@map("tickets")
 }
@@ -90,4 +91,16 @@ model Time {
     admins    Admin[]
 
     @@map("times")
+}
+
+model ChatMessage {
+    id         String   @id @default(uuid()) @db.Uuid
+    ticketId   Int
+    senderId   String   @db.Uuid
+    senderType String   // 'funcionario' ou 'admin'
+    message    String
+    createdAt  DateTime @default(now())
+    ticket     Ticket   @relation(fields: [ticketId], references: [id])
+
+    @@map("chat_messages")
 }
